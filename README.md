@@ -12,8 +12,9 @@
 ---
 
 Each TV running **TV Assist** (Settings → Notifications → Enable) is added as a **device**. The
-integration registers five actions — `tv_assist.notify`, `tv_assist.persistent`, `tv_assist.clear`,
-`tv_assist.speak`, and `tv_assist.play_sound` — that you target by picking a TV from a **dropdown**.
+integration registers six actions — `tv_assist.notify`, `tv_assist.persistent`, `tv_assist.clear`,
+`tv_assist.speak`, `tv_assist.play_sound` and `tv_assist.sidebar` — that you target by picking a TV
+from a **dropdown**.
 
 > [!IMPORTANT]
 > This integration talks to the **TV Assist Android TV app**, which must be installed on each TV.
@@ -29,6 +30,7 @@ integration registers five actions — `tv_assist.notify`, `tv_assist.persistent
 - 🔊 **Play sounds** — chimes / MP3 / WAV through the TV, with looping and volume control.
 - ⚡ **Flash & attention** — pulse a pill's icon or border to grab attention until dismissed.
 - 🕗 **On-screen display** — remotely control the TV's dimming layer and always-on clock.
+- 📋 **Open the sidebar** — show the control sidebar from an automation, for remotes with no spare button.
 - 🏠 **100% local push** — direct LAN calls to the TV; no cloud, no account, low latency.
 
 ## 📦 Installation
@@ -173,6 +175,19 @@ action: tv_assist.clear
 data:
   target: bedroom_tv
   id: "doorbell"            # omit id to clear all
+```
+
+## 📋 Open the sidebar
+
+For a remote with no spare button to set as the trigger key — an HDMI-CEC remote passes only the
+D-pad, OK, Back and Home — open the TV's control sidebar from Home Assistant instead, then drive it
+with the remote as usual. Needs TV Assist **1.1.9** or later on the TV.
+
+```yaml
+action: tv_assist.sidebar
+data:
+  target: bedroom_tv
+  action: open        # open | close | toggle (default)
 ```
 
 ## 🕗 On-screen display (dim + clock)
