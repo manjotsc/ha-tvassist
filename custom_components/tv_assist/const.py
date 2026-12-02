@@ -24,6 +24,12 @@ SERVICE_PERSISTENT: Final = "persistent"
 SERVICE_CLEAR: Final = "clear"
 SERVICE_SPEAK: Final = "speak"
 SERVICE_PLAY_SOUND: Final = "play_sound"
+# Opens/closes the TV's control sidebar — for remotes with no spare key to bind (app 1.1.9+).
+SERVICE_SIDEBAR: Final = "sidebar"
+
+# tv_assist.sidebar: what to do with it. The app takes the same words on POST /sidebar.
+ATTR_ACTION: Final = "action"
+VALID_SIDEBAR_ACTIONS: Final[list[str]] = ["toggle", "open", "close"]
 
 # Text-to-speech (tv_assist.speak, and `speak: true` on tv_assist.notify / tv_assist.persistent)
 ATTR_SPEAK: Final = "speak"

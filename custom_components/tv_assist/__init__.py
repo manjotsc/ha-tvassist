@@ -19,6 +19,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
+    ATTR_ACTION,
     ATTR_BACKGROUND_COLOR,
     ATTR_BACKGROUND_OPACITY,
     ATTR_ATTRIBUTE,
@@ -98,7 +99,9 @@ from .const import (
     SERVICE_NOTIFY,
     SERVICE_PERSISTENT,
     SERVICE_PLAY_SOUND,
+    SERVICE_SIDEBAR,
     SERVICE_SPEAK,
+    VALID_SIDEBAR_ACTIONS,
     FLASH_SPEED_MAX_MS,
     FLASH_SPEED_MIN_MS,
     VALID_FLASH,
@@ -271,6 +274,15 @@ SPEAK_SCHEMA = vol.Schema(
     }
 )
 
+SIDEBAR_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_DEVICE_ID): cv.string,
+        vol.Optional(ATTR_TARGET): cv.string,
+        vol.Optional(ATTR_HOST): cv.string,
+        vol.Optional(ATTR_ACTION, default="toggle"): vol.In(VALID_SIDEBAR_ACTIONS),
+    }
+)
+
 PLAY_SOUND_SCHEMA = vol.Schema(
     {
         vol.Optional(ATTR_DEVICE_ID): cv.string,
@@ -328,6 +340,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.services.async_remove(DOMAIN, SERVICE_CLEAR)
         hass.services.async_remove(DOMAIN, SERVICE_SPEAK)
         hass.services.async_remove(DOMAIN, SERVICE_PLAY_SOUND)
+        hass.services.async_remove(DOMAIN, SERVICE_SIDEBAR)
     return True
 
 
@@ -520,8 +533,15 @@ def _async_register_services(hass: HomeAssistant) -> None:
                 payload[attr] = call.data[attr]
         await _post("/play", payload, targets)
 
+    async def async_sidebar(call: ServiceCall) -> None:
+        # Opens the sidebar for a remote that has no spare key to bind as the trigger (HDMI-CEC
+        # remotes pass only D-pad, OK, Back and Home); the remote then drives it as usual.
+        targets = _resolve(call.data)
+        await _post("/sidebar", {ATTR_ACTION: call.data[ATTR_ACTION]}, targets)
+
     hass.services.async_register(DOMAIN, SERVICE_NOTIFY, async_notify, schema=vol.All(_drop_none, NOTIFY_SCHEMA))
     hass.services.async_register(DOMAIN, SERVICE_PERSISTENT, async_persistent, schema=vol.All(_drop_none, PERSISTENT_SCHEMA))
     hass.services.async_register(DOMAIN, SERVICE_CLEAR, async_clear, schema=vol.All(_drop_none, CLEAR_SCHEMA))
     hass.services.async_register(DOMAIN, SERVICE_SPEAK, async_speak, schema=vol.All(_drop_none, SPEAK_SCHEMA))
     hass.services.async_register(DOMAIN, SERVICE_PLAY_SOUND, async_play_sound, schema=vol.All(_drop_none, PLAY_SOUND_SCHEMA))
+    hass.services.async_register(DOMAIN, SERVICE_SIDEBAR, async_sidebar, schema=vol.All(_drop_none, SIDEBAR_SCHEMA))

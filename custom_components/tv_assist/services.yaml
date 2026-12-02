@@ -936,3 +936,41 @@ play_sound:
       required: false
       selector:
         boolean:
+
+sidebar:
+  name: Sidebar
+  description: Open, close or toggle the TV's control sidebar — for a remote with no spare button to set as the trigger key. Needs TV Assist 1.1.9 or later on the TV.
+  fields:
+    device_id:
+      name: Device (dropdown)
+      description: Pick the TV from the dropdown.
+      required: false
+      selector:
+        device:
+          integration: tv_assist
+    target:
+      name: Device identifier (stable)
+      description: Stable identifier you set when adding the TV (e.g. bedroom_tv).
+      required: false
+      selector:
+        text:
+    host:
+      name: Host
+      description: Manual host or host:port (e.g. 192.168.1.50:8455).
+      required: false
+      selector:
+        text:
+    action:
+      name: Action
+      description: What to do with the sidebar. Toggle opens it if closed and closes it if open.
+      required: false
+      default: toggle
+      selector:
+        select:
+          options:
+            - label: Toggle
+              value: toggle
+            - label: Open
+              value: open
+            - label: Close
+              value: close
